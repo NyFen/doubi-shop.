@@ -16,6 +16,6 @@ services:
       - path: /*
         name: X-Frame-Options
         value: SAMEORIGIN
-        - path: /*
-          name: Cache-Control
-          value: no-cache
+      - path: /*
+        name: Cache-Control
+        value: no-cache
