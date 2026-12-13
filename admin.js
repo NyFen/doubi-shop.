@@ -140,6 +140,33 @@
       .catch(function (e) { app.innerHTML = '<p class="erreur-page">Impossible de charger : ' + esc(e.message) + "</p>"; });
   }
 
+  // Mise à jour automatique (toutes les 20 s, et au retour sur l'onglet)
+  var dernierIds = null;
+  function signature(l) { return l.map(function (c) { return c.id + c.statut + (c.updated_at || ""); }).join("|"); }
+  function majAuto() {
+    if (!boutiqueId || document.hidden) return;
+    if (document.querySelector("dialog[open]")) return;
+    var a = document.activeElement;
+    if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return;
+    api("/rest/v1/commandes?select=*,commande_articles(nom,prix,quantite)&boutique_id=eq." + boutiqueId + "&order=created_at.desc&limit=300").then(function (l) {
+      l = l || [];
+      if (signature(l) === signature(commandes)) return;
+      var anciens = {}; commandes.forEach(function (c) { anciens[c.id] = 1; });
+      var nouvelles = l.filter(function (c) { return !anciens[c.id]; }).length;
+      commandes = l;
+      if (vue === "tableau" || vue === "commandes") dessiner();
+      if (nouvelles) { toast(nouvelles + " nouvelle(s) commande(s) !"); bip(); }
+    }).catch(function () {});
+  }
+  function bip() {
+    try {
+      var ctx = new (window.AudioContext || window.webkitAudioContext)(), o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = 880; o.connect(g); g.connect(ctx.destination); g.gain.value = 0.15; o.start(); o.stop(ctx.currentTime + 0.25);
+    } catch (e) {}
+  }
+  setInterval(majAuto, 20000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) majAuto(); });
+
   function dessiner() {
     document.querySelectorAll("#onglets button").forEach(function (b) { b.classList.toggle("actif", b.dataset.vue === vue); });
     if (vue === "tableau") vueTableau();

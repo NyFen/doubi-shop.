@@ -97,6 +97,18 @@
       .catch(function (e) { app.innerHTML = '<p class="erreur-page">Chargement impossible : ' + esc(e.message) + "</p>"; });
   }
 
+  // Mise à jour automatique de la liste (toutes les 20 s, et au retour sur l'app)
+  function majAuto() {
+    if (!session || document.hidden || !document.getElementById("scan")) return;
+    if (document.querySelector("dialog[open]")) return;
+    var a = document.activeElement;
+    if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return;
+    var avant = mesCommandes.length;
+    charger().then(function () { if (mesCommandes.length > avant) toast("Nouvelle livraison !"); });
+  }
+  setInterval(majAuto, 20000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) majAuto(); });
+
   // ---------- liste ----------
   function liste() {
     var argent = livreesAujourdhui.reduce(function (t, c) { return t + (c.argent_encaisse || 0); }, 0);
