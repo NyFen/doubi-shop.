@@ -63,6 +63,9 @@
           if (/already registered/i.test(m)) m = "Ce compte existe déjà : utilisez « Se connecter ».";
           err.textContent = m; return;
         }
+        if (inscription && x.d && x.d.identities && x.d.identities.length === 0) {
+          err.textContent = "Cet e-mail a déjà un compte. Utilisez « Se connecter » avec son mot de passe, ou créez le compte avec un autre e-mail."; return;
+        }
         if (inscription && !x.d.access_token) {
           app.innerHTML = '<section class="bloc"><h2>Compte créé</h2><p>Donnez votre e-mail <b>' + esc(email) + "</b> à Ravi. Il active votre compte, puis vous pourrez vous connecter.</p>" +
             '<button class="bouton principal" id="retour">Retour à la connexion</button></section>';
