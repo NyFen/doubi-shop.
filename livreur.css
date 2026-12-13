@@ -1,0 +1,19 @@
+.livreur .page{padding:12px 12px 40px}
+.livreur .bloc{margin:0 0 12px}
+.resume-jour{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.resume-jour div{background:#fff;border-radius:14px;padding:12px;border:1.5px solid var(--trait)}
+.resume-jour b{display:block;font-size:22px;color:var(--marine)}
+.resume-jour span{font-size:13px;color:var(--doux)}
+.carte{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--trait);border-radius:14px;padding:14px;margin-bottom:10px;font-family:inherit;font-size:15px;color:var(--encre);cursor:pointer}
+.carte .l1{display:flex;justify-content:space-between;gap:10px;font-weight:800;font-size:17px}
+.carte .l2{color:var(--doux);margin-top:2px}
+.carte .l3{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:20px;background:var(--creme);color:var(--marine)}
+.tag.argent{background:#111;color:#fff}
+.tag.paye{background:#dcf5e5;color:#11683a}
+.tag.tb{background:#ffe2cc;color:#9a4300}
+.tag.rep{background:#eee;color:#555}
+#video{width:100%;border-radius:12px;background:#000;aspect-ratio:1/1;object-fit:cover}
+.photo-preuve{display:flex;gap:10px;align-items:center;margin-top:10px}
+.photo-preuve img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.photo-preuve label{flex:1}

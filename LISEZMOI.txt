@@ -1,0 +1,35 @@
+APP DOUBI - ETAPE 1 : page produit + commande + page "commande reçue"
+
+Pour l'essayer sur ton PC :
+  double-clique sur index.html (il s'ouvre dans ton navigateur).
+  Une connexion Internet est nécessaire : les commandes vont dans Supabase.
+
+Fichiers :
+  index.html   la page
+  app.js       le fonctionnement (produit, formulaire, commande)
+  style.css    les couleurs et la mise en page Doubi
+  config.js    l'adresse de la base Supabase (clé publique, sans danger)
+  img/         logo Doubi + dessin provisoire du briquet
+  _redirects   pour la mise en ligne (adresses /p/... et /c/...)
+
+Base de données : projet Supabase "doubi" (organisation ESOA).
+Produit 1 : Briquet rétro à essence, 3 offres (30 000 / 35 000 / 60 000 Ar).
+Stock provisoire : 10 (à corriger quand tu connais le vrai stock).
+
+ADMIN (étape 2) : double-clique sur admin.html
+  1re fois : tape ton e-mail + un mot de passe (8 caractères mini), puis "Première fois : créer mon compte".
+  Préviens Claude : il active le compte et te donne l'accès admin. Ensuite "Se connecter".
+  Onglets : Tableau de bord, Commandes (boutons pour chaque étape : paiement reçu, colis préparé,
+  remis au livreur, livrée, retour, retour reçu), Produits et stock (arrivage, prix, en vente oui/non, historique).
+  Le stock bouge tout seul : vente = -1, annulation ou retour reçu en bon état = +1.
+
+ÉTAPE 3 : étiquettes + livreur
+  admin.html > onglet Étiquettes : choisis 58 ou 80 mm, coche les commandes, "Imprimer".
+    Étiquette colis = n° de commande, client, téléphone, adresse, articles, QR code, "À ENCAISSER" ou "DÉJÀ PAYÉ".
+    Étiquette produit = nom, code, prix, QR code.
+  admin.html > onglet Livreurs : le livreur crée son compte dans livreur.html, puis tu tapes son e-mail et "Activer".
+  admin.html > Produits et stock : "+ Photo" pour ajouter tes photos réelles sur la page produit.
+  livreur.html : l'app du livreur (ses livraisons, scanner le QR, livrée / retour / reporter, photo).
+    ATTENTION : sur le téléphone du livreur, l'app doit être EN LIGNE (adresse https) : le scan du QR
+    et l'appareil photo ne marchent pas depuis un fichier. Prochaine étape = mise en ligne.
+  vendor/qrcode.js : générateur de QR code (licence MIT, Kazuhiko Arase).
