@@ -240,6 +240,7 @@
       "<div><span>Livraison</span><span>" + ar(c.frais_livraison) + "</span></div><div><span><b>Total</b></span><span><b>" + ar(c.total) + "</b></span></div>" +
       "<div><span>Paiement</span><span>" + esc(MODES[c.mode_paiement]) + (c.reference_paiement ? " · réf. " + esc(c.reference_paiement) : "") + "</span></div>" +
       (c.argent_encaisse != null ? "<div><span>Encaissé</span><span>" + ar(c.argent_encaisse) + "</span></div>" : "") +
+      (c.statut === "livree" && c.argent_encaisse > 0 ? "<div><span>Argent remis à l'admin</span><span>" + (c.argent_remis_le ? '<b style="color:var(--vert)">✓ le ' + new Date(c.argent_remis_le).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) + "</b>" : '<b style="color:var(--rouge)">Pas encore</b>') + "</span></div>" : "") +
       (c.motif_retour ? "<div><span>Motif du retour</span><span>" + esc(c.motif_retour) + "</span></div>" : "") +
       (c.livreur_id ? "<div><span>Livreur</span><span>" + esc(nomLivreur(c.livreur_id)) + "</span></div>" : "") +
       (c.reporte_le ? "<div><span>Reportée</span><span>" + date(c.reporte_le) + "</span></div>" : "") +
@@ -278,6 +279,8 @@
     } else if (s === "retour") {
       h += '<button class="bouton vert" data-s="retour_recu" data-stock="1">Colis revenu en bon état : remettre en stock</button>';
       h += '<button class="bouton rouge-leger" data-s="retour_recu" data-stock="0" data-ok="Le produit est abîmé : il ne sera PAS remis en stock. Continuer ?">Colis revenu abîmé : ne pas remettre en stock</button>';
+    } else if (s === "livree" && c.argent_encaisse > 0 && !c.argent_remis_le && c.livreur_id) {
+      h += '<button class="bouton vert" id="recuArgent">J\'ai reçu ' + ar(c.argent_encaisse) + " du livreur (espèces)</button>";
     } else {
       h += '<p class="info">Aucune action : commande terminée.</p>';
     }
@@ -285,6 +288,14 @@
   }
 
   function brancherActions(c) {
+    var recu = document.getElementById("recuArgent");
+    if (recu) recu.onclick = function () {
+      if (!window.confirm("Confirmer que tu as reçu " + ar(c.argent_encaisse) + " en espèces pour " + c.numero + " ?")) return;
+      recu.disabled = true;
+      api("/rest/v1/rpc/confirmer_remise", { method: "POST", body: JSON.stringify({ p_livreur: c.livreur_id, p_commandes: [c.id] }) })
+        .then(function () { toast(c.numero + " : argent reçu"); return recharger().then(function () { ouvrirCommande(c.id); }); })
+        .catch(function (e) { recu.disabled = false; document.getElementById("fErr").textContent = e.message; });
+    };
     fContenu.querySelectorAll("button[data-s]").forEach(function (b) {
       b.onclick = function () {
         if (b.dataset.ok && !window.confirm(b.dataset.ok)) return;
