@@ -5,7 +5,7 @@
   var app = document.getElementById("app");
   var fen = document.getElementById("fenetre"), fContenu = document.getElementById("fContenu");
   var CLE = "doubi_livreur_session";
-  var session = null, mesCommandes = [], livreesAujourdhui = [];
+  var session = null, mesCommandes = [], livreesAujourdhui = [], enMain = [];
 
   function toast(t) {
     var d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d);
@@ -92,8 +92,9 @@
     var debut = new Date(); debut.setHours(0, 0, 0, 0);
     return Promise.all([
       api("/rest/v1/commandes?select=*,commande_articles(nom,quantite)&livreur_id=eq." + session.user.id + "&statut=eq.en_livraison&order=created_at"),
-      api("/rest/v1/commandes?select=id,argent_encaisse,statut&livreur_id=eq." + session.user.id + "&statut=in.(livree,retour)&updated_at=gte." + debut.toISOString())
-    ]).then(function (r) { mesCommandes = r[0] || []; livreesAujourdhui = r[1] || []; liste(); })
+      api("/rest/v1/commandes?select=id,argent_encaisse,statut,argent_remis_le&livreur_id=eq." + session.user.id + "&statut=in.(livree,retour)&updated_at=gte." + debut.toISOString()),
+      api("/rest/v1/commandes?select=id,numero,argent_encaisse&livreur_id=eq." + session.user.id + "&statut=eq.livree&argent_encaisse=gt.0&argent_remis_le=is.null&order=updated_at")
+    ]).then(function (r) { mesCommandes = r[0] || []; livreesAujourdhui = r[1] || []; enMain = r[2] || []; liste(); })
       .catch(function (e) { app.innerHTML = '<p class="erreur-page">Chargement impossible : ' + esc(e.message) + "</p>"; });
   }
 
@@ -115,6 +116,9 @@
     var faites = livreesAujourdhui.filter(function (c) { return c.statut === "livree"; }).length;
     var tri = mesCommandes.slice().sort(function (a, b) { return (a.reporte_le ? 1 : 0) - (b.reporte_le ? 1 : 0); });
     var h = '<div class="resume-jour"><div><b>' + mesCommandes.length + "</b><span>à livrer</span></div><div><b>" + ar(argent) + "</b><span>encaissé aujourd'hui (" + faites + " livrée" + (faites > 1 ? "s" : "") + ")</span></div></div>";
+    var totalMain = enMain.reduce(function (t, c) { return t + c.argent_encaisse; }, 0);
+    if (totalMain) h += '<div class="remise attente"><b>' + ar(totalMain) + "</b> à remettre à l'admin (" + enMain.length + " commande" + (enMain.length > 1 ? "s" : "") + " : " + enMain.map(function (c) { return esc(c.numero); }).join(", ") + ")<small>L'admin confirme dans son app quand il a reçu l'argent.</small></div>";
+    else if (argent) h += '<div class="remise ok">✓ Argent remis à l\'admin et confirmé</div>';
     h += '<button class="bouton marine" id="scan">Scanner une étiquette</button>';
     h += '<div class="petit-form"><input class="entree" id="numero" placeholder="ou tapez le n° (DB-0001)"><button class="bouton leger" id="chercher">Ouvrir</button></div>';
     h += '<h2 style="margin:18px 0 10px">Mes livraisons</h2>';

@@ -193,11 +193,13 @@
       return '<button class="tuile' + (t[2] ? " chaud" : "") + '" data-f="' + t[0] + '"><b>' + t[2] + "</b><span>" + t[1] + "</span></button>";
     }).join("") +
       '<div class="tuile argent"><b>' + ar(ventes) + "</b><span>Commandes du jour (" + duJour.length + ")</span></div>" +
-      '<div class="tuile argent"><b>' + ar(encaisse) + "</b><span>Encaissé par le livreur aujourd'hui</span></div></div>";
+      '<div class="tuile argent"><b>' + ar(encaisse) + "</b><span>Encaissé par le livreur aujourd'hui</span></div>" +
+      '<button class="tuile argent' + (aRemettre(null).total ? " chaud" : "") + '" id="tuileRemise"><b>' + ar(aRemettre(null).total) + "</b><span>Argent pas encore remis par le livreur</span></button></div>";
     var bas = produits.filter(function (p) { return p.visible && p.stock <= 3; });
     if (bas.length) h += '<section class="bloc"><h2>Stock bas</h2>' + bas.map(function (p) { return "<p>" + esc(p.nom) + " : <b>" + p.stock + "</b> restant(s)</p>"; }).join("") + "</section>";
     h += '<section class="bloc"><h2>Dernières commandes</h2>' + listeCommandes(commandes.slice(0, 6)) + "</section>";
     app.innerHTML = h;
+    document.getElementById("tuileRemise").onclick = function () { vue = "livreurs"; dessiner(); };
     app.querySelectorAll(".tuile[data-f]").forEach(function (b) { b.onclick = function () { filtre = b.dataset.f; vue = "commandes"; dessiner(); }; });
     brancherListe();
   }
@@ -429,6 +431,14 @@
   }
 
   // ---------- livreurs ----------
+  // Argent encaissé par un livreur et pas encore remis à l'admin (uid null = tous)
+  function aRemettre(uid) {
+    var l = commandes.filter(function (c) {
+      return c.statut === "livree" && (c.argent_encaisse || 0) > 0 && !c.argent_remis_le && (!uid || c.livreur_id === uid);
+    });
+    return { liste: l, total: l.reduce(function (t, c) { return t + c.argent_encaisse; }, 0) };
+  }
+
   function vueLivreurs() {
     var h = '<section class="bloc"><h2>Livreurs</h2>';
     h += livreurs.length ? livreurs.map(function (l) {
@@ -437,7 +447,8 @@
       var argent = commandes.filter(function (c) { return c.livreur_id === l.user_id && c.statut === "livree" && new Date(c.updated_at).toDateString() === auj; })
         .reduce(function (t, c) { return t + (c.argent_encaisse || 0); }, 0);
       return '<div class="lignes"><div><span><b>' + esc(l.nom || "Livreur") + "</b> " + esc(l.telephone || "") + "</span><span>" + (l.actif ? "actif" : "désactivé") + "</span></div>" +
-        "<div><span>En livraison maintenant</span><span>" + enCours + "</span></div><div><span>Argent à rendre aujourd'hui</span><span><b>" + ar(argent) + "</b></span></div>" +
+        "<div><span>En livraison maintenant</span><span>" + enCours + "</span></div><div><span>Encaissé aujourd'hui</span><span>" + ar(argent) + "</span></div>" +
+        blocRemise(l) +
         '<div><span></span><span><button class="lien basculer" data-u="' + esc(l.user_id) + '" data-a="' + (l.actif ? "0" : "1") + '">' + (l.actif ? "Désactiver" : "Réactiver") + "</button></span></div></div>";
     }).join("") : '<p class="vide">Aucun livreur pour l\'instant.</p>';
     h += "</section>";
@@ -453,12 +464,33 @@
         .then(function () { toast("Livreur activé"); return recharger(); })
         .catch(function (x) { document.getElementById("lErr").textContent = x.message; });
     };
+    app.querySelectorAll(".remise").forEach(function (b) {
+      b.onclick = function () {
+        var r = aRemettre(b.dataset.u);
+        if (!r.liste.length) return;
+        if (!window.confirm("Confirmer que tu as reçu " + ar(r.total) + " en espèces de ce livreur ?")) return;
+        b.disabled = true;
+        api("/rest/v1/rpc/confirmer_remise", { method: "POST", body: JSON.stringify({ p_livreur: b.dataset.u, p_commandes: r.liste.map(function (c) { return c.id; }) }) })
+          .then(function (x) { toast("Reçu : " + ar(x.total) + " (" + x.commandes + " commande(s))"); return recharger(); })
+          .catch(function (x) { b.disabled = false; toast(x.message); });
+      };
+    });
     app.querySelectorAll(".basculer").forEach(function (b) {
       b.onclick = function () {
         api("/rest/v1/membres?user_id=eq." + b.dataset.u + "&boutique_id=eq." + boutiqueId, { method: "PATCH", body: JSON.stringify({ actif: b.dataset.a === "1" }) })
           .then(function () { toast("Enregistré"); return recharger(); }).catch(function (x) { toast(x.message); });
       };
     });
+  }
+
+  function blocRemise(l) {
+    var r = aRemettre(l.user_id);
+    if (!r.liste.length) return '<div><span>Argent à remettre</span><span class="ok">0 Ar ✓ tout est remis</span></div>';
+    return '<div><span><b>Argent à remettre</b></span><span><b class="rouge">' + ar(r.total) + "</b></span></div>" +
+      r.liste.map(function (c) {
+        return '<div class="detail-remise"><span>' + esc(c.numero) + " · " + esc(c.client_nom) + " · " + new Date(c.updated_at).toLocaleDateString("fr-FR") + "</span><span>" + ar(c.argent_encaisse) + "</span></div>";
+      }).join("") +
+      '<div><span></span><span><button class="bouton vert remise" data-u="' + esc(l.user_id) + '">J\'ai reçu ' + ar(r.total) + " en espèces</button></span></div>";
   }
 
   // ---------- démarrage ----------

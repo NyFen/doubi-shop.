@@ -88,3 +88,7 @@
   .impression{display:block}
   .impression .etq{border:0;margin:0}
 }
+.lignes .ok{color:var(--vert);font-weight:600}
+.lignes b.rouge{color:var(--rouge)}
+.lignes .detail-remise{font-size:13px;color:var(--doux)}
+.lignes .remise{width:auto;padding:10px 14px}
