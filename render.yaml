@@ -12,6 +12,15 @@ services:
       - type: rewrite
         source: /c/*
         destination: /index.html
+      - type: rewrite
+        source: /j/*
+        destination: /index.html
+      - type: rewrite
+        source: /jp
+        destination: /index.html
+      - type: rewrite
+        source: /ecran
+        destination: /index.html
     headers:
       - path: /*
         name: X-Frame-Options

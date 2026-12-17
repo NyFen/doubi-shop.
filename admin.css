@@ -92,3 +92,41 @@
 .lignes b.rouge{color:var(--rouge)}
 .lignes .detail-remise{font-size:13px;color:var(--doux)}
 .lignes .remise{width:auto;padding:10px 14px}
+/* ---------- live, produits, client ---------- */
+.s-jp{background:#ffe4f0;color:#a3195b}
+.tag-live{background:var(--rouge);color:#fff;font-size:11px;font-weight:800;padding:1px 6px;border-radius:6px;vertical-align:middle}
+.live-tete{border:2px solid var(--rouge)}
+.live-liens{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.live-liens .bouton{width:auto;margin:0;padding:11px 14px;font-size:15px}
+.live-liens select{margin-left:6px;padding:6px;border-radius:8px;border:1.5px solid var(--trait);font:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--choix);border:1.5px solid var(--rouge);border-radius:20px;padding:6px 6px 6px 12px;font-weight:600;font-size:14px}
+.chip .retirer{border:0;background:var(--rouge);color:#fff;border-radius:50%;width:24px;height:24px;cursor:pointer;font-size:16px;line-height:1}
+.jp-saisie{display:grid;grid-template-columns:1.2fr 1fr 1.2fr auto;gap:8px}
+.jp-saisie .entree,.jp-saisie .bouton{margin:0}
+.jp-saisie .bouton{width:auto;padding:0 18px}
+@media (max-width:640px){.jp-saisie{grid-template-columns:1fr 1fr}.jp-saisie .bouton{grid-column:span 2;padding:12px}}
+.jp-ligne{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--trait);padding:9px 0;font-size:15px}
+.jp-ligne small{color:var(--doux)}
+.jp-ligne.vieux{background:#fff4e5}
+.lv-prod{border:1px solid var(--trait);border-radius:12px;padding:8px 12px;margin-bottom:8px}
+.lv-p-tete{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.lv-p-tete .interrupteur{margin:0}
+.lv-p-tete .stock{font-size:20px}
+.lv-promo{display:grid;grid-template-columns:1.6fr .9fr .7fr .7fr 1fr auto auto;gap:6px;align-items:center;margin-top:8px;font-size:14px}
+.lv-promo input,.lv-promo select{width:100%;padding:8px;border:1.5px solid var(--trait);border-radius:8px;font:14px inherit;font-family:inherit;min-width:0}
+.lv-promo .bouton{width:auto;margin:0;padding:8px 10px;font-size:14px}
+@media (max-width:640px){.lv-promo{grid-template-columns:1fr 1fr 1fr}.lv-promo .lv-o{grid-column:1/-1}}
+.prix-live{color:var(--rouge)}
+.point-live{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--rouge);animation:pulse 1.4s infinite;vertical-align:middle}
+.code-jp{display:inline-block;background:var(--marine);color:#fff;font-weight:800;font-size:13px;padding:2px 8px;border-radius:7px;vertical-align:middle}
+.lien-produit{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px;font-size:13px}
+.lien-produit code{background:#f4efe8;padding:4px 8px;border-radius:6px;word-break:break-all}
+.lien-produit .bouton{width:auto;margin:0;padding:7px 12px;font-size:14px}
+.bouton.fb{background:#1877f2;color:#fff;margin:8px 0 0}
+.fiche-client{background:#f6f8fc;border:1px solid #d9e2f2;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px}
+.fc-titre{font-weight:800;margin-bottom:4px}
+.fc-liste{margin-top:6px}
+.pastille{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;background:#e7ecf5;color:#334}
+.pastille.verte{background:#dcf5e5;color:#11683a}.pastille.rouge{background:#fde2e2;color:#a81f22}
+textarea.entree{resize:vertical;font-family:inherit}

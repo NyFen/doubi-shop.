@@ -116,3 +116,40 @@ label.champ small{font-weight:400;color:var(--doux)}
 .f-etapes{padding-left:22px;margin:14px 0 4px}
 .f-etapes li{margin-bottom:8px}
 [hidden]{display:none !important}
+/* ---------- mode live ---------- */
+.prix-barre{color:var(--doux);font-weight:400;font-size:.85em}
+.prix-live{color:var(--rouge)}
+.bandeau-live{display:inline-block;margin-top:6px;background:var(--rouge);color:#fff;font-size:13px;font-weight:700;padding:4px 10px;border-radius:20px}
+.code-jp{display:inline-block;background:var(--marine);color:#fff;font-weight:800;font-size:14px;padding:3px 10px;border-radius:8px;letter-spacing:.5px;margin-bottom:6px}
+.stock-info{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:20px;margin-top:6px}
+.stock-info.ok{background:#e8f6ec;color:#1d6b3a}
+.stock-info.peu{background:#fff1e0;color:#b45309}
+.stock-info.vide{background:#f1f1f1;color:#777}
+.petit-form{display:flex;gap:8px}.petit-form .entree{flex:1;margin:0}.petit-form .bouton{width:auto;margin:0;padding:0 18px}
+.jp-entete{display:flex;align-items:center;gap:8px;justify-content:center;margin:14px 12px 4px;font-weight:800;color:var(--rouge);letter-spacing:.5px}
+.point-live{width:12px;height:12px;border-radius:50%;background:var(--rouge);box-shadow:0 0 0 0 rgba(214,47,47,.6);animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(214,47,47,.6)}70%{box-shadow:0 0 0 10px rgba(214,47,47,0)}100%{box-shadow:0 0 0 0 rgba(214,47,47,0)}}
+.jp-aide{text-align:center;color:var(--doux);margin:4px 12px 10px}
+.jp-grille{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px}
+.jp-bouton{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;background:#fff;border:2.5px solid var(--rouge);border-radius:16px;padding:10px 8px 12px;text-decoration:none;color:var(--encre);box-shadow:0 3px 0 var(--rouge-f)}
+.jp-bouton:active{transform:translateY(2px);box-shadow:0 1px 0 var(--rouge-f)}
+.jp-bouton img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#3a0f12}
+.jp-code{font-size:26px;font-weight:900;color:var(--rouge);line-height:1.1;margin-top:4px}
+.jp-nom{font-size:14px;font-weight:600;line-height:1.2}
+.jp-prix{font-size:15px}
+.jp-bouton.epuise{border-color:#ccc;box-shadow:none;opacity:.6}
+.jp-bouton.epuise .jp-code{color:#888}
+body.mode-ecran{background:#111;color:#fff}
+body.mode-ecran .barre,body.mode-ecran .pied{display:none}
+body.mode-ecran .page{max-width:none;padding:0}
+.ecran-haut{display:flex;align-items:center;justify-content:center;gap:12px;font-size:28px;padding:18px;background:var(--rouge);color:#fff}
+.ecran-grille{display:grid;gap:18px;padding:18px;grid-template-columns:repeat(2,1fr)}
+.ecran-grille.n1{grid-template-columns:1fr;max-width:640px;margin:auto}
+.ecran-grille.n3,.ecran-grille.n5,.ecran-grille.n6{grid-template-columns:repeat(3,1fr)}
+.ecran-grille .jp-bouton{background:#1d1d1d;color:#fff;border-width:4px}
+.ecran-grille .jp-code{font-size:56px}
+.ecran-grille .jp-nom{font-size:24px}
+.ecran-grille .jp-prix{font-size:28px}
+.ecran-grille .stock-info{font-size:26px;padding:6px 18px}
+.ecran-grille img{max-height:32vh}
+.ecran-vide{text-align:center;font-size:28px;padding:80px 20px;color:#bbb}
