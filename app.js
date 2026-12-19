@@ -1,5 +1,9 @@
 // App Doubi : page produit + commande + page « commande reçue ».
 // Pas de framework : appels directs à l'API de Supabase.
+window.addEventListener("error", function (ev) {
+  var a = document.getElementById("app");
+  if (a && /Chargement/.test(a.textContent)) a.innerHTML = '<p class="erreur-page">Erreur sur ce navigateur : ' + String(ev.message || "inconnue").replace(/</g, "&lt;") + '<br><small>Essayez d\'ouvrir le lien dans Chrome (menu ⋮ puis « Ouvrir dans Chrome »).</small></p>';
+});
 (function () {
   "use strict";
   var C = window.DOUBI_CONFIG;
@@ -16,12 +20,21 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
+  // le temps réel se charge après la page (pour ne pas la ralentir) : on attend qu'il soit prêt
+  function direct() {
+    var args = arguments, essais = 0;
+    (function essayer() {
+      if (window.DoubiDirect) return window.DoubiDirect.ecouter.apply(null, args);
+      if (++essais < 120) setTimeout(essayer, 500);
+    })();
+  }
   function ar(n) { return Number(n || 0).toLocaleString("fr-FR").replace(/ | /g, " ") + " Ar"; }
 
   function api(chemin, options) {
     options = options || {};
     var h = { apikey: C.supabaseKey, Authorization: "Bearer " + C.supabaseKey, "Content-Type": "application/json" };
-    return fetch(C.supabaseUrl + chemin, { method: options.method || "GET", headers: h, body: options.body })
+    var attente = new Promise(function (_, non) { setTimeout(function () { non(new Error("Le serveur ne répond pas (réseau lent ou coupé).")); }, 20000); });
+    return Promise.race([fetch(C.supabaseUrl + chemin, { method: options.method || "GET", headers: h, body: options.body }), attente])
       .then(function (r) {
         return r.json().catch(function () { return null; }).then(function (data) {
           if (!r.ok) {
@@ -110,7 +123,7 @@
         : Promise.resolve([]);
       return sug.catch(function () { return []; }).then(function (s) {
         dessinerProduit(p, s || [], r.src);
-        window.DoubiDirect && window.DoubiDirect.ecouter("produit", ["produits", "lives", "live_promos"], function () {
+        direct("produit", ["produits", "lives", "live_promos"], function () {
           Promise.all([api("/rest/v1/produits?select=stock&id=eq." + p.id), chargerLive()]).then(function (x) {
             if (x[0] && x[0][0]) p.stock = x[0][0].stock;
             if (rafraichirProduit) rafraichirProduit(p);
@@ -400,7 +413,7 @@
     }
     function charger() { return chargerLive().then(produitsAffiches).then(dessiner); }
     return charger().then(function () {
-      window.DoubiDirect && window.DoubiDirect.ecouter("jp", ["lives", "live_promos", "produits"], function () { charger().catch(function () {}); });
+      direct("jp", ["lives", "live_promos", "produits"], function () { charger().catch(function () {}); });
     });
   }
 
@@ -417,7 +430,7 @@
       });
     }
     return charger().then(function () {
-      window.DoubiDirect && window.DoubiDirect.ecouter("ecran", ["lives", "live_promos", "produits"], function () { charger().catch(function () {}); }, null, 8000);
+      direct("ecran", ["lives", "live_promos", "produits"], function () { charger().catch(function () {}); }, null, 8000);
     });
   }
 
@@ -488,6 +501,6 @@
       return pageProduit(r);
     })
     .catch(function (e) {
-      app.innerHTML = '<p class="erreur-page">Impossible de charger la page. Vérifiez votre connexion puis réessayez.<br><small>' + esc(e.message) + "</small></p>";
+      app.innerHTML = '<p class="erreur-page">Impossible de charger la page. Vérifiez votre connexion puis réessayez.<br><small>' + esc(e.message) + '</small></p><p style="text-align:center"><button class="bouton" onclick="location.reload()">Réessayer</button></p>';
     });
 })();
